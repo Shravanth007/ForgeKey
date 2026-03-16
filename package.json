@@ -1,0 +1,22 @@
+{
+  "name": "keyforge",
+  "version": "1.0.0",
+  "description": "Terminal-based AI API key tester for Claude, GPT, Gemini, Groq, Mistral, and more",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "keywords": [
+    "api",
+    "key",
+    "tester",
+    "cli",
+    "anthropic",
+    "openai",
+    "gemini"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "password-prompt": "^1.1.3"
+  }
+}
