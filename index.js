@@ -159,9 +159,10 @@ const PROVIDERS = [
       return {
         method: 'POST',
         hostname: 'generativelanguage.googleapis.com',
-        path: `/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
+        path: `/v1beta/models/${modelName}:generateContent`,
         headers: {
           'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
           'Content-Length': Buffer.byteLength(body),
         },
         body,
