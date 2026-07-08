@@ -515,7 +515,7 @@ async function promptAfterResult() {
 }
 
 async function promptForApiKey() {
-  const apiKeyRaw = await passwordPrompt(`  ${C.bold}Paste your API key: ${C.reset}`, { method: 'hide' });
+  const apiKeyRaw = await passwordPrompt(`  ${C.bold}Paste your API key: ${C.reset}`, { method: 'hide', maskChar: '' });
   return (apiKeyRaw || '').trim();
 }
 
