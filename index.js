@@ -159,9 +159,10 @@ const PROVIDERS = [
       return {
         method: 'POST',
         hostname: 'generativelanguage.googleapis.com',
-        path: `/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
+        path: `/v1beta/models/${modelName}:generateContent`,
         headers: {
           'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
           'Content-Length': Buffer.byteLength(body),
         },
         body,
@@ -514,7 +515,7 @@ async function promptAfterResult() {
 }
 
 async function promptForApiKey() {
-  const apiKeyRaw = await passwordPrompt(`  ${C.bold}Paste your API key: ${C.reset}`, { method: 'hide' });
+  const apiKeyRaw = await passwordPrompt(`  ${C.bold}Paste your API key: ${C.reset}`, { method: 'hide', maskChar: '' });
   return (apiKeyRaw || '').trim();
 }
 
@@ -622,14 +623,30 @@ async function main() {
         }
       } else {
         const result = provider.parseResponse(data, selectedModel);
-        const isRateLimit = status === 429;
-        const boxColor = isRateLimit ? C.yellow : C.red;
         const errorLines = String(result.error || 'Unknown error').split('\n');
 
-        if (isRateLimit) {
-          console.log(`  ${C.bgYellow}${C.black}${C.bold}  ! RATE LIMIT HIT   ${C.reset}`);
+        let verdict = '';
+        let boxColor = C.red;
+
+        if (status === 429) {
+          verdict = '! RATE LIMIT HIT';
+          boxColor = C.yellow;
+          console.log(`  ${C.bgYellow}${C.black}${C.bold}  ${verdict}   ${C.reset}`);
+        } else if (status === 401 || status === 403) {
+          verdict = 'X KEY IS INVALID';
+          console.log(`  ${C.bgRed}${C.white}${C.bold}  ${verdict}   ${C.reset}`);
+        } else if (status === 404) {
+          verdict = 'X MODEL NOT FOUND';
+          console.log(`  ${C.bgRed}${C.white}${C.bold}  ${verdict}   ${C.reset}`);
+        } else if (status === 400) {
+          verdict = 'X BAD REQUEST';
+          console.log(`  ${C.bgRed}${C.white}${C.bold}  ${verdict}     ${C.reset}`);
+        } else if (status >= 500) {
+          verdict = 'X PROVIDER ERROR';
+          console.log(`  ${C.bgRed}${C.white}${C.bold}  ${verdict}    ${C.reset}`);
         } else {
-          console.log(`  ${C.bgRed}${C.white}${C.bold}  X KEY IS INVALID   ${C.reset}`);
+          verdict = 'X KEY IS INVALID';
+          console.log(`  ${C.bgRed}${C.white}${C.bold}  ${verdict}   ${C.reset}`);
         }
 
         console.log('');
